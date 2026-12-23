@@ -353,7 +353,7 @@ function lerFatura(buf){
   }));
   mes=mes||mesDe(aba);
   if(!mes)throw new Formato("Encontrei os lançamentos, mas não o mês da fatura.");
-  for(const[v,n]of[[venc,"o vencimento"],[fech,"a data de fechamento"],[parcial,"o valor parcial"]])if(v==null)avisos.push("Não encontrei "+n+" no arquivo.");
+  for(const[v,n]of[[venc,"o vencimento"],[fech,"a data de fechamento"],[parcial,"o valor parcial"]])if(v==null&&(aberta||n!=="a data de fechamento"))avisos.push("Não encontrei "+n+" no arquivo.");
   const lancs=[],rep={};let subtotal=null,anterior=0,pagto=0,acabou=false;
   const tx=v=>v==null?"":String(v).trim();
   for(let i=ih+1;i<L.length;i++){
@@ -551,7 +551,7 @@ function telaInicio(){
   return h("div",{class:"duo"},
     h("section",{class:"hero",id:"resumo"},h("div",{class:"mesnav"},h("button",{type:"button",class:"ib","aria-label":"Mês anterior",disabled:im===meses.length-1,onclick:()=>troca(meses[im+1])},ic("chevron-left")),sel,h("button",{type:"button",class:"ib","aria-label":"Próximo mês",disabled:im===0,onclick:()=>troca(meses[im-1])},ic("chevron-right"))),
       h("div",{class:"mut"},f.aberta?"Total parcial":"Total da fatura"),h("div",{class:"total num",id:"total","data-v":tot},fmt(tot)),
-      h("div",{class:"chips"},h("span",{class:"chip"},ic("calendar-clock"),h("span",null,"Fechamento ",h("b",null,dataBR(f.fech)),emDias(f.fech))),h("span",{class:"chip"},ic("calendar-check"),h("span",null,"Vencimento ",h("b",null,dataBR(f.venc))))),
+      h("div",{class:"chips"},(f.fech||f.aberta)&&h("span",{class:"chip"},ic("calendar-clock"),h("span",null,"Fechamento ",h("b",null,dataBR(f.fech)),emDias(f.fech))),h("span",{class:"chip"},ic("calendar-check"),h("span",null,"Vencimento ",h("b",null,dataBR(f.venc))))),
       h("div",{id:"mapa",role:"group","aria-label":"Mapa dos macro gastos"},itens.length>0&&blocos(itens,largura(),alturaMapa())),
       h("div",{class:"meio","aria-hidden":"true"},h("i",{style:"flex:"+Math.max(0,old)+" 1 0"}),h("i",{style:"flex:"+Math.max(0,tot-old)+" 1 0"})),
       h("dl",{class:"dois"},[["Parcelas antigas",old],["Compras novas",tot-old]].map(([a,v])=>h("div",null,h("dt",null,a),h("dd",{class:"num"},fmt(v)),h("dt",null,pct(v,tot)))))),
